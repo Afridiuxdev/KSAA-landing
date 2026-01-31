@@ -99,6 +99,79 @@ async def get_status_checks():
     
     return status_checks
 
+# Donation Endpoints
+@api_router.post("/donations/create-order", response_model=Donation)
+async def create_donation_order(donation: DonationCreate):
+    """Create a donation order (mock Razorpay order)"""
+    donation_obj = Donation(
+        donor_name=donation.donor_name,
+        phone=donation.phone,
+        email=donation.email,
+        address=donation.address,
+        nakshatra=donation.nakshatra,
+        donation_type=donation.donation_type,
+        amount=donation.amount,
+        currency=donation.currency,
+        status="created"
+    )
+    
+    # Convert to dict for MongoDB
+    doc = donation_obj.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    
+    await db.donations.insert_one(doc)
+    logger.info(f"Donation order created: {donation_obj.order_id} for {donation.donor_name}")
+    
+    return donation_obj
+
+@api_router.post("/donations/verify-payment")
+async def verify_payment(payment: PaymentVerify):
+    """Verify payment and update donation status (mock verification)"""
+    # In production, this would verify with Razorpay
+    # For now, we'll just update the status
+    
+    result = await db.donations.find_one_and_update(
+        {"order_id": payment.order_id},
+        {"$set": {"status": "completed", "payment_id": payment.payment_id}},
+        return_document=False
+    )
+    
+    if not result:
+        raise HTTPException(status_code=404, detail="Order not found")
+    
+    logger.info(f"Payment verified for order: {payment.order_id}")
+    
+    return {
+        "success": True,
+        "message": "Payment verified successfully",
+        "order_id": payment.order_id,
+        "payment_id": payment.payment_id
+    }
+
+@api_router.get("/donations", response_model=List[Donation])
+async def get_donations():
+    """Get all donations (admin endpoint)"""
+    donations = await db.donations.find({}, {"_id": 0}).to_list(1000)
+    
+    for donation in donations:
+        if isinstance(donation.get('created_at'), str):
+            donation['created_at'] = datetime.fromisoformat(donation['created_at'])
+    
+    return donations
+
+@api_router.get("/donations/{order_id}")
+async def get_donation_by_order(order_id: str):
+    """Get donation by order ID"""
+    donation = await db.donations.find_one({"order_id": order_id}, {"_id": 0})
+    
+    if not donation:
+        raise HTTPException(status_code=404, detail="Donation not found")
+    
+    if isinstance(donation.get('created_at'), str):
+        donation['created_at'] = datetime.fromisoformat(donation['created_at'])
+    
+    return donation
+
 # Include the router in the main app
 app.include_router(api_router)
 
