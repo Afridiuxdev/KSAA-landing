@@ -1,4 +1,4 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -6,7 +6,7 @@ import os
 import logging
 from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict
-from typing import List
+from typing import List, Optional
 import uuid
 from datetime import datetime, timezone
 
@@ -28,7 +28,7 @@ api_router = APIRouter(prefix="/api")
 
 # Define Models
 class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
+    model_config = ConfigDict(extra="ignore")
     
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     client_name: str
@@ -36,6 +36,39 @@ class StatusCheck(BaseModel):
 
 class StatusCheckCreate(BaseModel):
     client_name: str
+
+# Donation Models
+class DonationCreate(BaseModel):
+    donor_name: str
+    phone: str
+    email: str
+    address: Optional[str] = None
+    nakshatra: Optional[str] = None
+    donation_type: str
+    amount: int  # Amount in paise (INR * 100)
+    currency: str = "INR"
+
+class Donation(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    order_id: str = Field(default_factory=lambda: f"order_{uuid.uuid4().hex[:16]}")
+    donor_name: str
+    phone: str
+    email: str
+    address: Optional[str] = None
+    nakshatra: Optional[str] = None
+    donation_type: str
+    amount: int
+    currency: str = "INR"
+    status: str = "created"
+    payment_id: Optional[str] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class PaymentVerify(BaseModel):
+    order_id: str
+    payment_id: str
+    signature: str
 
 # Add your routes to the router instead of directly to app
 @api_router.get("/")
