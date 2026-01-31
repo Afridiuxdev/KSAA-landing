@@ -1,0 +1,149 @@
+{
+  "project_name": "Kanchi Saai Annakshetra Aalayam",
+  "design_philosophy": {
+    "theme_name": "The Golden Sanctum",
+    "core_concept": "Digital Darshan - A fusion of ancient temple geometry with modern, serene minimalism.",
+    "emotional_tone": "Devotional, Serene, Warm, Authentic, Welcoming",
+    "mode": "light",
+    "fusion_elements": [
+      "Traditional Stone Carving Textures vs Clean Whitespace",
+      "Saffron & Gold Gradients vs Sharp Modern Typography",
+      "Parallax Temple Imagery vs Minimalist Grid Layouts"
+    ]
+  },
+  "typography": {
+    "font_family": {
+      "heading": "Playfair Display, serif",
+      "body": "Mukta, sans-serif",
+      "accent": "Cinzel, serif"
+    },
+    "scale": {
+      "h1": "text-5xl md:text-7xl font-bold tracking-tight leading-tight",
+      "h2": "text-4xl md:text-5xl font-semibold tracking-tight text-maroon-900",
+      "h3": "text-2xl md:text-3xl font-medium text-saffron-700",
+      "body": "text-lg leading-relaxed text-stone-800",
+      "caption": "text-sm uppercase tracking-widest text-stone-500"
+    },
+    "imports": [
+      "@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Mukta:wght@300;400;500;700&family=Cinzel:wght@400;700&display=swap');"
+    ]
+  },
+  "colors": {
+    "palette": {
+      "primary": {
+        "DEFAULT": "#FF9933",
+        "foreground": "#FFFFFF",
+        "50": "#FFF5E6",
+        "100": "#FFEbd1",
+        "500": "#FF9933",
+        "600": "#E67E00",
+        "900": "#804000"
+      },
+      "secondary": {
+        "DEFAULT": "#800000",
+        "foreground": "#FFFFFF",
+        "100": "#FFE6E6",
+        "900": "#4D0000"
+      },
+      "accent": {
+        "DEFAULT": "#FFD700",
+        "foreground": "#3E2723",
+        "glow": "0 0 20px rgba(255, 215, 0, 0.5)"
+      },
+      "background": {
+        "DEFAULT": "#FDF5E6",
+        "paper": "#FFFDD0",
+        "stone": "#F5F5F4"
+      },
+      "text": {
+        "primary": "#292524",
+        "muted": "#78716C"
+      }
+    },
+    "gradients": {
+      "hero_overlay": "linear-gradient(to bottom, rgba(0,0,0,0.3), rgba(128,0,0,0.6))",
+      "golden_glow": "linear-gradient(135deg, #FFD700 0%, #FFAA00 100%)",
+      "saffron_mist": "linear-gradient(to right, #FF9933, #FF7722)"
+    }
+  },
+  "layout_grid": {
+    "container": "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8",
+    "section_spacing": "py-20 md:py-32",
+    "bento_grid": "grid grid-cols-1 md:grid-cols-3 gap-8",
+    "card_style": "bg-white/80 backdrop-blur-sm border border-stone-200 rounded-xl shadow-stone-lg hover:shadow-xl transition-all duration-500"
+  },
+  "components": {
+    "buttons": {
+      "primary": "bg-gradient-to-r from-orange-500 to-red-600 text-white px-8 py-3 rounded-full font-medium shadow-lg hover:shadow-orange-500/50 transition-all hover:-translate-y-1",
+      "secondary": "border-2 border-maroon-900 text-maroon-900 px-8 py-3 rounded-full font-medium hover:bg-maroon-50 transition-all"
+    },
+    "cards": {
+      "darshan": "relative overflow-hidden bg-stone-50 border-l-4 border-orange-500 p-8 shadow-md hover:bg-white transition-colors",
+      "event": "group relative h-96 rounded-2xl overflow-hidden shadow-xl"
+    },
+    "navigation": {
+      "style": "fixed top-0 w-full z-50 bg-white/90 backdrop-blur-md border-b border-stone-100 shadow-sm",
+      "link": "text-stone-700 hover:text-orange-600 font-medium transition-colors"
+    }
+  },
+  "visual_assets": {
+    "images": {
+      "hero_bg": {
+        "url": "https://images.unsplash.com/photo-1762415796791-039fe54e36b1?crop=entropy&cs=srgb&fm=jpg&q=85",
+        "alt": "Kanchipuram Temple Gopuram",
+        "usage": "Hero section background with parallax effect"
+      },
+      "deity_placeholder": {
+        "url": "https://images.unsplash.com/photo-1708193004565-83196c29383c?crop=entropy&cs=srgb&fm=jpg&q=85",
+        "alt": "Spiritual Statue",
+        "usage": "About section or spiritual context"
+      },
+      "texture_marigold": {
+        "url": "https://images.unsplash.com/photo-1760963809680-dbc4b0366948?crop=entropy&cs=srgb&fm=jpg&q=85",
+        "alt": "Marigold Flowers",
+        "usage": "Decorative accents, section dividers"
+      },
+      "texture_stone": {
+        "url": "https://images.unsplash.com/photo-1767533427187-a4d48fc6ad03?crop=entropy&cs=srgb&fm=jpg&q=85",
+        "alt": "Stone Carving Pattern",
+        "usage": "Subtle background pattern for 'About' or 'History' sections"
+      },
+      "footer_diya": {
+        "url": "https://images.unsplash.com/photo-1761472602429-303198849d12?crop=entropy&cs=srgb&fm=jpg&q=85",
+        "alt": "Lit Oil Lamps",
+        "usage": "Footer top border or donation section accent"
+      }
+    },
+    "icons": {
+      "library": "lucide-react",
+      "style": "stroke-1 text-orange-600"
+    }
+  },
+  "motion": {
+    "reduced_motion": "respect-preference",
+    "default_transition": "all 0.5s cubic-bezier(0.4, 0, 0.2, 1)",
+    "scroll_reveal": "opacity-0 translate-y-8 transition-all duration-1000 ease-out viewport-enter:opacity-100 viewport-enter:translate-y-0"
+  },
+  "accessibility": {
+    "contrast_check": "Ensure all text on saffron backgrounds is pure white or deep maroon. Avoid light grey on beige.",
+    "focus_states": "ring-2 ring-orange-500 ring-offset-2",
+    "aria_labels": "Mandatory for all icon-only buttons and decorative images"
+  },
+  "instructions_to_main_agent": [
+    "1. Install dependencies: `npm install lucide-react framer-motion clsx tailwind-merge`",
+    "2. Configure Tailwind: Update `tailwind.config.js` with the custom color palette defined above.",
+    "3. Global CSS: Add the Google Fonts import to `index.css` and set the base font family.",
+    "4. Component Strategy: Build a `Section` wrapper component that handles the standard padding and max-width.",
+    "5. Bilingual Support: Create a simple JSON object for translations (English/Tamil) and a toggle state in the Navbar.",
+    "6. Hero Section: Use the 'Kanchipuram Gopuram' image. Add a dark overlay so white text pops. Use `Playfair Display` for the main title.",
+    "7. Darshan Section: Use a grid layout. Each timing slot should look like a small card or stone tablet.",
+    "8. Footer: Use a deep maroon background (`bg-[#800000]`) with white text. Add the 'Diya' image as a decorative strip at the top of the footer."
+  ],
+  "UNIVERSAL_GUIDELINES_FOR_MAIN_AGENT": [
+    "Do not use generic 'Lorem Ipsum'. Use spiritual placeholder text like 'Om Sai Ram', 'Peace and Devotion', etc.",
+    "Avoid sharp, tech-like borders. Use `rounded-xl` or `rounded-2xl` for a softer, organic feel.",
+    "Use 'Warm White' (#FDF5E6) instead of pure white (#FFFFFF) for backgrounds to reduce eye strain and enhance the 'paper/parchment' feel.",
+    "Ensure the 'Donate' button is prominent but respectful (Gold or Saffron color).",
+    "All interactive elements must have `data-testid` attributes."
+  ]
+}
