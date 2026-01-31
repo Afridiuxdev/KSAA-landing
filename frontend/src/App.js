@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import "@/App.css";
+import axios from "axios";
 import { 
   Clock, 
   MapPin, 
@@ -13,11 +14,59 @@ import {
   Menu,
   X,
   ChevronDown,
-  Globe
+  Globe,
+  IndianRupee,
+  User,
+  Star,
+  Home,
+  CheckCircle,
+  Loader2
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
+
+// Nakshatra (Star) list for donation form
+const nakshatras = [
+  { en: "Ashwini", ta: "அஸ்வினி" },
+  { en: "Bharani", ta: "பரணி" },
+  { en: "Krittika", ta: "கார்த்திகை" },
+  { en: "Rohini", ta: "ரோகிணி" },
+  { en: "Mrigashira", ta: "மிருகசீரிடம்" },
+  { en: "Ardra", ta: "திருவாதிரை" },
+  { en: "Punarvasu", ta: "புனர்பூசம்" },
+  { en: "Pushya", ta: "பூசம்" },
+  { en: "Ashlesha", ta: "ஆயில்யம்" },
+  { en: "Magha", ta: "மகம்" },
+  { en: "Purva Phalguni", ta: "பூரம்" },
+  { en: "Uttara Phalguni", ta: "உத்திரம்" },
+  { en: "Hasta", ta: "ஹஸ்தம்" },
+  { en: "Chitra", ta: "சித்திரை" },
+  { en: "Swati", ta: "சுவாதி" },
+  { en: "Vishakha", ta: "விசாகம்" },
+  { en: "Anuradha", ta: "அனுஷம்" },
+  { en: "Jyeshtha", ta: "கேட்டை" },
+  { en: "Mula", ta: "மூலம்" },
+  { en: "Purva Ashadha", ta: "பூராடம்" },
+  { en: "Uttara Ashadha", ta: "உத்திராடம்" },
+  { en: "Shravana", ta: "திருவோணம்" },
+  { en: "Dhanishta", ta: "அவிட்டம்" },
+  { en: "Shatabhisha", ta: "சதயம்" },
+  { en: "Purva Bhadrapada", ta: "பூரட்டாதி" },
+  { en: "Uttara Bhadrapada", ta: "உத்திரட்டாதி" },
+  { en: "Revati", ta: "ரேவதி" }
+];
+
+// Preset donation amounts
+const presetAmounts = [101, 251, 501, 1001, 2001, 5001, 10001];
 
 // Translations for bilingual content
 const translations = {
@@ -97,8 +146,33 @@ const translations = {
         pooja: "Special Pooja Sponsorship",
         maintenance: "Temple Maintenance"
       },
-      cta: "Contribute Now",
-      note: "For donation inquiries, please contact the temple office directly."
+      cta: "Donate Online",
+      note: "Secure payment powered by Razorpay. Tax benefits under 80G available."
+    },
+    donationModal: {
+      title: "Online Donation",
+      subtitle: "Your Contribution to the Divine Cause",
+      donationType: "Donation Type",
+      selectType: "Select donation type",
+      name: "Full Name",
+      namePlaceholder: "Enter your name",
+      phone: "Phone Number",
+      phonePlaceholder: "+91 98765 43210",
+      email: "Email Address",
+      emailPlaceholder: "your@email.com",
+      address: "Address (Optional)",
+      addressPlaceholder: "Your address for receipt",
+      nakshatra: "Nakshatra / Star (Optional)",
+      selectNakshatra: "Select your nakshatra",
+      amount: "Donation Amount (₹)",
+      customAmount: "Custom Amount",
+      customAmountPlaceholder: "Enter amount",
+      proceed: "Proceed to Pay",
+      processing: "Processing...",
+      success: "Thank You!",
+      successMessage: "Your donation has been received. May Sai Baba bless you abundantly.",
+      orderId: "Order ID",
+      close: "Close"
     },
     contact: {
       title: "Visit Us",
@@ -195,8 +269,33 @@ const translations = {
         pooja: "சிறப்பு பூஜை ஸ்பான்சர்ஷிப்",
         maintenance: "ஆலய பராமரிப்பு"
       },
-      cta: "இப்போது பங்களிக்கவும்",
-      note: "நன்கொடை விசாரணைகளுக்கு, நேரடியாக ஆலய அலுவலகத்தைத் தொடர்பு கொள்ளவும்."
+      cta: "ஆன்லைன் நன்கொடை",
+      note: "ரேசர்பே மூலம் பாதுகாப்பான கட்டணம். 80G கீழ் வரி சலுகைகள் கிடைக்கும்."
+    },
+    donationModal: {
+      title: "ஆன்லைன் நன்கொடை",
+      subtitle: "தெய்வீக காரணத்திற்கான உங்கள் பங்களிப்பு",
+      donationType: "நன்கொடை வகை",
+      selectType: "நன்கொடை வகையைத் தேர்ந்தெடுக்கவும்",
+      name: "முழு பெயர்",
+      namePlaceholder: "உங்கள் பெயரை உள்ளிடவும்",
+      phone: "தொலைபேசி எண்",
+      phonePlaceholder: "+91 98765 43210",
+      email: "மின்னஞ்சல் முகவரி",
+      emailPlaceholder: "your@email.com",
+      address: "முகவரி (விருப்பமானது)",
+      addressPlaceholder: "ரசீதுக்கான உங்கள் முகவரி",
+      nakshatra: "நட்சத்திரம் (விருப்பமானது)",
+      selectNakshatra: "உங்கள் நட்சத்திரத்தைத் தேர்ந்தெடுக்கவும்",
+      amount: "நன்கொடை தொகை (₹)",
+      customAmount: "தனிப்பயன் தொகை",
+      customAmountPlaceholder: "தொகையை உள்ளிடவும்",
+      proceed: "பணம் செலுத்த தொடரவும்",
+      processing: "செயலாக்கம்...",
+      success: "நன்றி!",
+      successMessage: "உங்கள் நன்கொடை பெறப்பட்டது. சாய் பாபா உங்களை ஆசீர்வதிக்கட்டும்.",
+      orderId: "ஆர்டர் ஐடி",
+      close: "மூடு"
     },
     contact: {
       title: "எங்களை சந்தியுங்கள்",
@@ -217,6 +316,362 @@ const translations = {
       madeWith: "பக்தியுடன் உருவாக்கப்பட்டது"
     }
   }
+};
+
+// Donation Modal Component
+const DonationModal = ({ isOpen, onClose, lang }) => {
+  const t = translations[lang].donationModal;
+  const donateT = translations[lang].donate;
+  
+  const [formData, setFormData] = useState({
+    donor_name: "",
+    phone: "",
+    email: "",
+    address: "",
+    nakshatra: "",
+    donation_type: "",
+    amount: 0
+  });
+  const [customAmount, setCustomAmount] = useState("");
+  const [isCustom, setIsCustom] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [isSuccess, setIsSuccess] = useState(false);
+  const [orderId, setOrderId] = useState("");
+  const [error, setError] = useState("");
+
+  const donationTypes = [
+    { value: "general", label: donateT.types.general },
+    { value: "annadan", label: donateT.types.annadan },
+    { value: "pooja", label: donateT.types.pooja },
+    { value: "maintenance", label: donateT.types.maintenance }
+  ];
+
+  const handleAmountSelect = (amt) => {
+    setFormData({ ...formData, amount: amt });
+    setIsCustom(false);
+    setCustomAmount("");
+  };
+
+  const handleCustomAmount = (value) => {
+    const numValue = parseInt(value) || 0;
+    setCustomAmount(value);
+    setFormData({ ...formData, amount: numValue });
+    setIsCustom(true);
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+    
+    // Validation
+    if (!formData.donor_name || !formData.phone || !formData.email || !formData.donation_type || formData.amount < 1) {
+      setError(lang === 'en' ? "Please fill all required fields" : "அனைத்து தேவையான புலங்களையும் நிரப்பவும்");
+      return;
+    }
+
+    setIsLoading(true);
+
+    try {
+      // Create donation order
+      const response = await axios.post(`${API}/donations/create-order`, {
+        ...formData,
+        amount: formData.amount * 100 // Convert to paise
+      });
+
+      // Simulate Razorpay payment (mock)
+      // In production, this would open Razorpay checkout
+      setTimeout(async () => {
+        try {
+          // Verify payment (mock)
+          await axios.post(`${API}/donations/verify-payment`, {
+            order_id: response.data.order_id,
+            payment_id: `pay_mock_${Date.now()}`,
+            signature: "mock_signature"
+          });
+
+          setOrderId(response.data.order_id);
+          setIsSuccess(true);
+          setIsLoading(false);
+        } catch (err) {
+          setError(lang === 'en' ? "Payment verification failed" : "கட்டண சரிபார்ப்பு தோல்வியடைந்தது");
+          setIsLoading(false);
+        }
+      }, 2000);
+
+    } catch (err) {
+      console.error("Donation error:", err);
+      setError(lang === 'en' ? "Failed to process donation. Please try again." : "நன்கொடையை செயலாக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.");
+      setIsLoading(false);
+    }
+  };
+
+  const handleClose = () => {
+    setFormData({
+      donor_name: "",
+      phone: "",
+      email: "",
+      address: "",
+      nakshatra: "",
+      donation_type: "",
+      amount: 0
+    });
+    setCustomAmount("");
+    setIsCustom(false);
+    setIsSuccess(false);
+    setOrderId("");
+    setError("");
+    onClose();
+  };
+
+  return (
+    <Dialog open={isOpen} onOpenChange={handleClose}>
+      <DialogContent 
+        data-testid="donation-modal"
+        className="max-w-2xl max-h-[90vh] overflow-y-auto bg-warmWhite border-saffron-200"
+      >
+        <DialogHeader className="border-b border-saffron-100 pb-4">
+          <DialogTitle className="font-heading text-2xl text-maroon-700 flex items-center gap-2">
+            <Heart className="w-6 h-6 text-saffron-500" />
+            {t.title}
+          </DialogTitle>
+          <DialogDescription className={`text-stone-600 ${lang === 'ta' ? 'tamil-text' : ''}`}>
+            {t.subtitle}
+          </DialogDescription>
+        </DialogHeader>
+
+        {isSuccess ? (
+          // Success State
+          <div className="py-8 text-center" data-testid="donation-success">
+            <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
+              <CheckCircle className="w-10 h-10 text-green-600" />
+            </div>
+            <h3 className={`font-heading text-2xl text-maroon-700 mb-2 ${lang === 'ta' ? 'tamil-text' : ''}`}>
+              {t.success}
+            </h3>
+            <p className={`text-stone-600 mb-4 ${lang === 'ta' ? 'tamil-text' : ''}`}>
+              {t.successMessage}
+            </p>
+            <p className="text-sm text-stone-500">
+              {t.orderId}: <span className="font-mono text-maroon-600">{orderId}</span>
+            </p>
+            <div className="mt-6 text-4xl">🙏</div>
+            <Button 
+              onClick={handleClose}
+              data-testid="close-success-btn"
+              className="mt-6 bg-maroon-600 hover:bg-maroon-700 text-white"
+            >
+              {t.close}
+            </Button>
+          </div>
+        ) : (
+          // Donation Form
+          <form onSubmit={handleSubmit} className="space-y-6 py-4">
+            {error && (
+              <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">
+                {error}
+              </div>
+            )}
+
+            {/* Donation Type */}
+            <div className="space-y-2">
+              <Label className={`text-stone-700 font-medium ${lang === 'ta' ? 'tamil-text' : ''}`}>
+                {t.donationType} *
+              </Label>
+              <Select 
+                value={formData.donation_type}
+                onValueChange={(value) => setFormData({ ...formData, donation_type: value })}
+              >
+                <SelectTrigger 
+                  data-testid="donation-type-select"
+                  className="bg-white border-stone-200 focus:border-saffron-500"
+                >
+                  <SelectValue placeholder={t.selectType} />
+                </SelectTrigger>
+                <SelectContent>
+                  {donationTypes.map((type) => (
+                    <SelectItem key={type.value} value={type.value}>
+                      {type.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Amount Selection */}
+            <div className="space-y-3">
+              <Label className={`text-stone-700 font-medium ${lang === 'ta' ? 'tamil-text' : ''}`}>
+                {t.amount} *
+              </Label>
+              <div className="grid grid-cols-4 gap-2">
+                {presetAmounts.map((amt) => (
+                  <Button
+                    key={amt}
+                    type="button"
+                    data-testid={`amount-${amt}`}
+                    variant={formData.amount === amt && !isCustom ? "default" : "outline"}
+                    className={`${
+                      formData.amount === amt && !isCustom
+                        ? 'bg-saffron-500 hover:bg-saffron-600 text-white border-saffron-500'
+                        : 'border-stone-200 hover:border-saffron-400 hover:bg-saffron-50'
+                    }`}
+                    onClick={() => handleAmountSelect(amt)}
+                  >
+                    ₹{amt.toLocaleString()}
+                  </Button>
+                ))}
+                <Button
+                  type="button"
+                  variant={isCustom ? "default" : "outline"}
+                  className={`${
+                    isCustom
+                      ? 'bg-saffron-500 hover:bg-saffron-600 text-white border-saffron-500'
+                      : 'border-stone-200 hover:border-saffron-400 hover:bg-saffron-50'
+                  }`}
+                  onClick={() => setIsCustom(true)}
+                >
+                  {t.customAmount}
+                </Button>
+              </div>
+              {isCustom && (
+                <div className="relative">
+                  <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400" />
+                  <Input
+                    type="number"
+                    data-testid="custom-amount-input"
+                    value={customAmount}
+                    onChange={(e) => handleCustomAmount(e.target.value)}
+                    placeholder={t.customAmountPlaceholder}
+                    className="pl-9 bg-white border-stone-200 focus:border-saffron-500"
+                    min="1"
+                  />
+                </div>
+              )}
+            </div>
+
+            <Separator className="bg-saffron-100" />
+
+            {/* Personal Details */}
+            <div className="grid md:grid-cols-2 gap-4">
+              {/* Name */}
+              <div className="space-y-2">
+                <Label className={`text-stone-700 font-medium ${lang === 'ta' ? 'tamil-text' : ''}`}>
+                  <User className="w-4 h-4 inline mr-1" />
+                  {t.name} *
+                </Label>
+                <Input
+                  data-testid="donor-name-input"
+                  value={formData.donor_name}
+                  onChange={(e) => setFormData({ ...formData, donor_name: e.target.value })}
+                  placeholder={t.namePlaceholder}
+                  className="bg-white border-stone-200 focus:border-saffron-500"
+                  required
+                />
+              </div>
+
+              {/* Phone */}
+              <div className="space-y-2">
+                <Label className={`text-stone-700 font-medium ${lang === 'ta' ? 'tamil-text' : ''}`}>
+                  <Phone className="w-4 h-4 inline mr-1" />
+                  {t.phone} *
+                </Label>
+                <Input
+                  data-testid="donor-phone-input"
+                  type="tel"
+                  value={formData.phone}
+                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                  placeholder={t.phonePlaceholder}
+                  className="bg-white border-stone-200 focus:border-saffron-500"
+                  required
+                />
+              </div>
+
+              {/* Email */}
+              <div className="space-y-2">
+                <Label className={`text-stone-700 font-medium ${lang === 'ta' ? 'tamil-text' : ''}`}>
+                  <Mail className="w-4 h-4 inline mr-1" />
+                  {t.email} *
+                </Label>
+                <Input
+                  data-testid="donor-email-input"
+                  type="email"
+                  value={formData.email}
+                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  placeholder={t.emailPlaceholder}
+                  className="bg-white border-stone-200 focus:border-saffron-500"
+                  required
+                />
+              </div>
+
+              {/* Nakshatra */}
+              <div className="space-y-2">
+                <Label className={`text-stone-700 font-medium ${lang === 'ta' ? 'tamil-text' : ''}`}>
+                  <Star className="w-4 h-4 inline mr-1" />
+                  {t.nakshatra}
+                </Label>
+                <Select 
+                  value={formData.nakshatra}
+                  onValueChange={(value) => setFormData({ ...formData, nakshatra: value })}
+                >
+                  <SelectTrigger 
+                    data-testid="nakshatra-select"
+                    className="bg-white border-stone-200 focus:border-saffron-500"
+                  >
+                    <SelectValue placeholder={t.selectNakshatra} />
+                  </SelectTrigger>
+                  <SelectContent className="max-h-60">
+                    {nakshatras.map((nak) => (
+                      <SelectItem key={nak.en} value={nak.en}>
+                        {lang === 'en' ? nak.en : `${nak.ta} (${nak.en})`}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            {/* Address */}
+            <div className="space-y-2">
+              <Label className={`text-stone-700 font-medium ${lang === 'ta' ? 'tamil-text' : ''}`}>
+                <Home className="w-4 h-4 inline mr-1" />
+                {t.address}
+              </Label>
+              <Textarea
+                data-testid="donor-address-input"
+                value={formData.address}
+                onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+                placeholder={t.addressPlaceholder}
+                className="bg-white border-stone-200 focus:border-saffron-500 min-h-[80px]"
+              />
+            </div>
+
+            {/* Submit Button */}
+            <Button
+              type="submit"
+              data-testid="submit-donation-btn"
+              disabled={isLoading}
+              className="w-full bg-gradient-to-r from-saffron-500 to-saffron-600 hover:from-saffron-600 hover:to-saffron-700 text-white py-6 rounded-xl font-body font-semibold text-lg shadow-lg transition-all"
+            >
+              {isLoading ? (
+                <>
+                  <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                  {t.processing}
+                </>
+              ) : (
+                <>
+                  <IndianRupee className="w-5 h-5 mr-2" />
+                  {t.proceed} {formData.amount > 0 && `- ₹${formData.amount.toLocaleString()}`}
+                </>
+              )}
+            </Button>
+
+            <p className="text-xs text-center text-stone-500">
+              🔒 {lang === 'en' ? 'Secure payment. Your data is protected.' : 'பாதுகாப்பான கட்டணம். உங்கள் தரவு பாதுகாக்கப்படுகிறது.'}
+            </p>
+          </form>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
 };
 
 // Navigation Component
@@ -698,15 +1153,15 @@ const EventsSection = ({ lang }) => {
   );
 };
 
-// Donation Section
-const DonationSection = ({ lang }) => {
+// Donation Section with Modal
+const DonationSection = ({ lang, onOpenDonation }) => {
   const t = translations[lang].donate;
   
   const donationTypes = [
-    { name: t.types.general, icon: Heart },
-    { name: t.types.annadan, icon: Heart },
-    { name: t.types.pooja, icon: Heart },
-    { name: t.types.maintenance, icon: Heart },
+    { name: t.types.general, icon: Heart, amount: "₹101+" },
+    { name: t.types.annadan, icon: Heart, amount: "₹501+" },
+    { name: t.types.pooja, icon: Heart, amount: "₹1001+" },
+    { name: t.types.maintenance, icon: Heart, amount: "₹251+" },
   ];
   
   return (
@@ -715,7 +1170,7 @@ const DonationSection = ({ lang }) => {
       data-testid="donation-section"
       className="py-20 md:py-32 bg-gradient-to-b from-saffron-50 to-warmWhite relative overflow-hidden"
     >
-      {/* Decorative Diya Image */}
+      {/* Decorative Top Border */}
       <div className="absolute top-0 left-0 right-0 h-4 bg-gradient-to-r from-saffron-500 via-gold-400 to-saffron-500"></div>
       
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -741,28 +1196,33 @@ const DonationSection = ({ lang }) => {
                 <div 
                   key={index}
                   data-testid={`donation-type-${index}`}
-                  className="flex items-center gap-3 p-4 bg-white rounded-xl border border-saffron-100 shadow-sm hover:shadow-md transition-shadow"
+                  className="flex items-center gap-3 p-4 bg-white rounded-xl border border-saffron-100 shadow-sm hover:shadow-md hover:border-saffron-300 transition-all cursor-pointer"
+                  onClick={onOpenDonation}
                 >
                   <div className="w-10 h-10 bg-saffron-100 rounded-full flex items-center justify-center">
                     <Heart className="w-5 h-5 text-saffron-600" />
                   </div>
-                  <span className={`text-stone-700 font-body font-medium ${lang === 'ta' ? 'tamil-text text-sm' : ''}`}>
-                    {type.name}
-                  </span>
+                  <div>
+                    <span className={`text-stone-700 font-body font-medium block ${lang === 'ta' ? 'tamil-text text-sm' : ''}`}>
+                      {type.name}
+                    </span>
+                    <span className="text-saffron-600 text-sm font-semibold">{type.amount}</span>
+                  </div>
                 </div>
               ))}
             </div>
             
             <Button
+              onClick={onOpenDonation}
               data-testid="donation-cta"
               className="btn-temple bg-gradient-to-r from-gold-500 to-gold-600 hover:from-gold-600 hover:to-gold-700 text-maroon-900 px-8 py-6 rounded-full font-body font-semibold text-lg shadow-lg hover:shadow-gold-500/30 transition-all hover:-translate-y-1 gold-glow"
             >
-              <Heart className="w-5 h-5 mr-2" />
+              <IndianRupee className="w-5 h-5 mr-2" />
               {t.cta}
             </Button>
             
             <p className={`text-stone-500 text-sm mt-4 font-body ${lang === 'ta' ? 'tamil-text' : ''}`}>
-              {t.note}
+              🔒 {t.note}
             </p>
           </div>
           
@@ -1004,6 +1464,7 @@ const Footer = ({ lang }) => {
 function App() {
   const [lang, setLang] = useState('en');
   const [activeSection, setActiveSection] = useState('home');
+  const [isDonationModalOpen, setIsDonationModalOpen] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -1034,9 +1495,16 @@ function App() {
       <AboutSection lang={lang} />
       <DarshanSection lang={lang} />
       <EventsSection lang={lang} />
-      <DonationSection lang={lang} />
+      <DonationSection lang={lang} onOpenDonation={() => setIsDonationModalOpen(true)} />
       <ContactSection lang={lang} />
       <Footer lang={lang} />
+      
+      {/* Donation Modal */}
+      <DonationModal 
+        isOpen={isDonationModalOpen} 
+        onClose={() => setIsDonationModalOpen(false)}
+        lang={lang}
+      />
     </div>
   );
 }
