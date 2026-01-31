@@ -1,34 +1,157 @@
-.App-logo {
-    height: 40vmin;
-    pointer-events: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-    .App-logo {
-        animation: App-logo-spin infinite 20s linear;
-    }
-}
-
-.App-header {
-    background-color: #0f0f10;
+/* Hero Section Styles */
+.hero-section {
+    position: relative;
     min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    font-size: calc(10px + 2vmin);
-    color: white;
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
 }
 
-.App-link {
-    color: #61dafb;
+.hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.3) 0%, rgba(128,0,0,0.6) 100%);
 }
 
-@keyframes App-logo-spin {
-    from {
-        transform: rotate(0deg);
+/* Section Divider */
+.section-divider {
+    height: 4px;
+    background: linear-gradient(to right, transparent, #FF9933, #FFD700, #FF9933, transparent);
+}
+
+/* Card Hover Effects */
+.darshan-card {
+    position: relative;
+    overflow: hidden;
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.darshan-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    background: linear-gradient(to bottom, #FF9933, #FFD700);
+    transition: width 0.3s ease;
+}
+
+.darshan-card:hover::before {
+    width: 8px;
+}
+
+.darshan-card:hover {
+    transform: translateX(4px);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+}
+
+/* Event Card */
+.event-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 1rem;
+}
+
+.event-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 60%;
+    background: linear-gradient(to top, rgba(128, 0, 0, 0.9), transparent);
+}
+
+/* Decorative Om Symbol */
+.om-decoration {
+    font-family: 'Noto Sans Devanagari', serif;
+    font-size: 3rem;
+    color: rgba(255, 153, 51, 0.1);
+}
+
+/* Navigation Active Link */
+.nav-link {
+    position: relative;
+}
+
+.nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: -4px;
+    left: 50%;
+    width: 0;
+    height: 2px;
+    background: linear-gradient(to right, #FF9933, #FFD700);
+    transition: all 0.3s ease;
+    transform: translateX(-50%);
+}
+
+.nav-link:hover::after,
+.nav-link.active::after {
+    width: 100%;
+}
+
+/* Diya Animation */
+@keyframes flicker {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.8; }
+}
+
+.diya-flicker {
+    animation: flicker 1.5s ease-in-out infinite;
+}
+
+/* Map Container */
+.map-container {
+    position: relative;
+    border-radius: 1rem;
+    overflow: hidden;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+}
+
+.map-container::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 3px solid;
+    border-image: linear-gradient(135deg, #FF9933, #FFD700, #FF9933) 1;
+    border-radius: 1rem;
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .hero-section {
+        background-attachment: scroll;
     }
-    to {
-        transform: rotate(360deg);
-    }
+}
+
+/* Tamil font enhancement */
+.font-tamil {
+    font-family: 'Mukta', 'Noto Sans Tamil', sans-serif;
+}
+
+/* Button hover effect */
+.btn-temple {
+    position: relative;
+    overflow: hidden;
+    z-index: 1;
+}
+
+.btn-temple::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: left 0.5s ease;
+    z-index: -1;
+}
+
+.btn-temple:hover::before {
+    left: 100%;
 }
